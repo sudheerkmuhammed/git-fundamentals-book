@@ -1,0 +1,157 @@
+% ==========================================
+% Preamble: Packages, Styles & Custom Commands
+% ==========================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\usepackage{amssymb} % For \bigstar, \checkmark
+\usepackage{listings}
+\usepackage[many]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, decorations.pathmorphing, shadows, fit, calc, backgrounds}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{microtype}
+\usepackage{pifont} % For fun symbols like checkmarks & crosses
+
+% --- Color Definitions ---
+\definecolor{GitCoral}{HTML}{F05032}
+\definecolor{SlateDark}{HTML}{0F172A}
+\definecolor{SlateHeader}{HTML}{1E293B}
+\definecolor{SlateText}{HTML}{334155}
+\definecolor{GitHubPurple}{HTML}{6E40C9}
+\definecolor{GitLabOrange}{HTML}{FC6D26}
+\definecolor{BitbucketBlue}{HTML}{0052CC}
+\definecolor{TerminalBg}{HTML}{1E1E2E}
+\definecolor{TerminalFg}{HTML}{CDD6F4}
+\definecolor{CodeBg}{HTML}{F8FAFC}
+\definecolor{TipGreen}{HTML}{10B981}
+\definecolor{WarnRed}{HTML}{EF4444}
+\definecolor{BoxYellow}{HTML}{F59E0B}
+
+% --- Hyperlink Setup ---
+\hypersetup{
+    colorlinks=true,
+    linkcolor=GitCoral,
+    filecolor=GitHubPurple,
+    urlcolor=BitbucketBlue,
+    citecolor=TipGreen,
+    pdftitle={Git Happens: A Friendly & Illustrated Guide to Version Control},
+    pdfauthor={Antigravity Git Academy}
+}
+
+% --- Chapter and Section Styling ---
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries\color{SlateHeader}}
+  {\chaptertitlename\ \thechapter}{20pt}{\Huge\color{GitCoral}}
+\titlespacing*{\chapter}{0pt}{0pt}{30pt}
+
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{SlateHeader}}
+  {\thesection}{1em}{}
+
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{GitCoral}}
+  {\thesubsection}{1em}{}
+
+% --- Header & Footer Styling ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gray}\rightmark}
+\fancyhead[R]{\small\color{GitCoral}\bfseries Git Happens!}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% --- Listings Configuration ---
+\lstdefinestyle{gitterminal}{
+    backgroundcolor=\color{TerminalBg},
+    basicstyle=\ttfamily\small\color{TerminalFg},
+    keywordstyle=\color{GitCoral}\bfseries,
+    stringstyle=\color{TipGreen},
+    commentstyle=\color{gray}\itshape,
+    identifierstyle=\color{TerminalFg},
+    numberstyle=\tiny\color{gray},
+    numbers=none,
+    breaklines=true,
+    showstringspaces=false,
+    frame=single,
+    rulecolor=\color{SlateHeader},
+    captionpos=b,
+    tabsize=2,
+    morekeywords={git, init, status, add, commit, push, pull, rebase, merge, branch, checkout, switch, log, diff, remote, restore, reset, revert, stash, reflog, clone, fetch, config}
+}
+
+\lstdefinestyle{codeblock}{
+    backgroundcolor=\color{CodeBg},
+    basicstyle=\ttfamily\small\color{SlateDark},
+    keywordstyle=\color{GitHubPurple}\bfseries,
+    stringstyle=\color{GitLabOrange},
+    commentstyle=\color{gray}\itshape,
+    numberstyle=\tiny\color{gray},
+    numbers=left,
+    breaklines=true,
+    showstringspaces=false,
+    frame=leftline,
+    framerule=2pt,
+    rulecolor=\color{GitCoral},
+    tabsize=2
+}
+
+\lstset{style=gitterminal}
+
+% --- Custom TColorBox Environments ---
+
+% 1. Warning Box
+\newtcolorbox{gitwarning}[1][Git Warning!]{
+    enhanced,
+    colback=WarnRed!5!white,
+    colframe=WarnRed,
+    fonttitle=\bfseries\color{white},
+    title=\ddag\ #1,
+    arc=4pt,
+    boxrule=1.5pt,
+    drop shadow
+}
+
+% 2. Pro-Tip Box
+\newtcolorbox{protip}[1][Pro-Tip]{
+    enhanced,
+    colback=TipGreen!5!white,
+    colframe=TipGreen,
+    fonttitle=\bfseries\color{white},
+    title=\ensuremath{\checkmark}\ #1,
+    arc=4pt,
+    boxrule=1.5pt,
+    drop shadow
+}
+
+% 3. Humor / Comic Box
+\newtcolorbox{humorbox}[1][Git Funnies]{
+    enhanced,
+    colback=GitCoral!8!white,
+    colframe=GitCoral,
+    fonttitle=\bfseries\color{white},
+    title=\ding{46}\ #1,
+    arc=6pt,
+    boxrule=1.5pt,
+    drop shadow
+}
+
+% 4. Concept Explanation Box
+\newtcolorbox{conceptbox}[1][Core Concept]{
+    enhanced,
+    colback=BitbucketBlue!5!white,
+    colframe=BitbucketBlue,
+    fonttitle=\bfseries\color{white},
+    title=\ensuremath{\bigstar}\ #1,
+    arc=4pt,
+    boxrule=1.5pt,
+    drop shadow
+}

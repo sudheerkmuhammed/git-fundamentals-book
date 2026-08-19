@@ -1,0 +1,157 @@
+% ==========================================
+% Chapter 6: The Golden Rules & Best Practices
+% ==========================================
+\chapter{The Golden Rules \& Best Practices}
+
+\section{Rule \#1: Always Pull Before You Push!}
+
+Imagine you have spent the entire afternoon crafting a brilliant new feature. You type \texttt{git push origin main} with triumph, only to meet this dreaded error message:
+
+\begin{lstlisting}[style=gitterminal]
+! [rejected]        main -> main (non-fast-forward)
+error: failed to push some refs to 'github.com:org/repo.git'
+hint: Updates were rejected because the remote contains work that you do
+hint: not have locally. This is usually caused by another repository pushing
+hint: to the same ref. You may want to first integrate the remote changes
+hint: (e.g., 'git pull ...') before pushing again.
+\end{lstlisting}
+
+This happens because a teammate pushed their commits to the remote server while you were working locally. Your local \texttt{main} branch has diverged from \texttt{origin/main}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+    node distance=1.5cm,
+    box/.style={draw=SlateHeader, fill=CodeBg, rectangle, rounded corners=6pt, line width=1.2pt, minimum width=2.6cm, minimum height=1cm, align=center, font=\bfseries\small},
+    arrow/.style={-{Stealth[scale=1.2]}, line width=1.2pt}
+]
+    \node[box, fill=TipGreen!15, draw=TipGreen] (fetch) {1. \texttt{git fetch origin}\\Fetch remote commits};
+    \node[box, right=of fetch, fill=GitHubPurple!15, draw=GitHubPurple] (rebase) {2. \texttt{git rebase origin/main}\\Reapply local commits};
+    \node[box, right=of rebase, fill=GitCoral!15, draw=GitCoral] (push) {3. \texttt{git push origin}\\Clean push!};
+
+    \draw[arrow] (fetch) -- (rebase);
+    \draw[arrow] (rebase) -- (push);
+\end{tikzpicture}
+\caption{The Golden Pull-Before-Push Workflow}
+\end{figure}
+
+\begin{protip}[Use \texttt{git pull --rebase}]
+Instead of a standard \texttt{git pull} (which creates unnecessary merge commits like \textit{"Merge branch 'main' of remote..."}), use:
+\begin{lstlisting}[style=gitterminal]
+$ git pull --rebase origin main
+\end{lstlisting}
+This cleanly places your local commits on top of the newly fetched remote commits, preserving a crisp, linear git history! You can make rebase the default for all pulls with:
+\begin{lstlisting}[style=gitterminal]
+$ git config --global pull.rebase true
+\end{lstlisting}
+\end{protip}
+
+\section{Rule \#2: Small, Atomic Commits \& The 50/72 Rule}
+
+A single commit should do \textbf{one logical thing}. Don't bundle a database schema update, a CSS fix, and a refactored login controller into one giant commit titled \textit{"fixed stuff"}.
+
+\subsection{Staging Partial Changes with \texttt{git add -p}}
+
+What if you modified three different features in the same file? You can stage individual chunks (hunks) of code interactively:
+
+\begin{lstlisting}[style=gitterminal]
+$ git add -p src/app.js
+Stage this hunk [y,n,q,a,d,e,?]? y
+\end{lstlisting}
+
+\subsection{The 50/72 Commit Message Rule}
+
+\begin{conceptbox}[Anatomy of a Great Commit Message]
+\begin{enumerate}
+    \item \textbf{Subject Line (under 50 characters)}: Written in the imperative, present tense (\textit{"feat: add OAuth login"}, NOT \textit{"added OAuth login"}).
+    \item \textbf{Blank Line}: Separates subject from body.
+    \item \textbf{Body Paragraphs (wrapped at 72 characters)}: Explains \textit{why} the change was made, not just \textit{what} was changed.
+\end{enumerate}
+\end{conceptbox}
+
+\begin{lstlisting}[style=codeblock, caption={Example of a pristine commit message}]
+feat(auth): implement Google OAuth 2.0 login flow
+
+Replaced legacy session tokens with Google OAuth credentials.
+This fixes session expiration bugs on mobile devices and reduces
+authentication latency by 35%.
+
+Closes #142
+\end{lstlisting}
+
+\section{Rule \#3: The \texttt{.gitignore} Wall of Protection}
+
+Never, ever commit passwords, API tokens, \texttt{.env} files, build artifacts, or operating system junk (\texttt{.DS\_Store}, \texttt{Thumbs.db}) into Git! Once a secret is committed, it stays in Git history forever until purged.
+
+Create a \texttt{.gitignore} file in your project root:
+
+\begin{lstlisting}[style=codeblock, caption={Standard \texttt{.gitignore} file}]
+# Security & Environment Secrets
+.env
+.env.local
+*.pem
+secrets.json
+
+# Dependencies & Build Artifacts
+node_modules/
+dist/
+target/
+*.o
+
+# OS Junk
+.DS_Store
+Thumbs.db
+\end{lstlisting}
+
+\begin{gitwarning}[Secret Leaks in Open Source]
+Automated bots constantly scan public GitHub repositories for AWS access keys, OpenAI tokens, and database passwords. If you push an API key, it will be compromised within seconds!
+\end{gitwarning}
+
+\section{Rule \#4: Never Force Push to Shared Branches}
+
+Running \texttt{git push --force} (or \texttt{git push -f}) overwrites the remote branch history with your local history. If teammates have pushed commits to that branch, \textbf{their work will be permanently erased}!
+
+If you must force push to your own personal feature branch after rebasing, use the safer flag:
+
+\begin{lstlisting}[style=gitterminal]
+$ git push --force-with-lease origin feature/my-branch
+\end{lstlisting}
+\texttt{--force-with-lease} will refuse to overwrite if someone else pushed changes to the remote branch in the meantime.
+
+\section{Rule \#5: Clean Branch Naming Conventions}
+
+Adopting consistent branch names helps team members and CI/CD pipelines understand branch intent at a glance:
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{l l l}
+\toprule
+\textbf{Prefix} & \textbf{Purpose} & \textbf{Example} \\
+\midrule
+\texttt{feature/} & New product functionality & \texttt{feature/stripe-checkout} \\
+\texttt{fix/} or \texttt{bugfix/} & Bug fixes & \texttt{fix/nav-bar-overlap} \\
+\texttt{hotfix/} & Critical production patch & \texttt{hotfix/payment-gateway-crash} \\
+\texttt{docs/} & Documentation updates & \texttt{docs/api-readme-update} \\
+\texttt{refactor/} & Code cleanup without feature change & \texttt{refactor/user-service} \\
+\bottomrule
+\end{tabular}
+\caption{Standard Branch Naming Conventions}
+\end{table}
+
+\section{The 10 Commandments of Git Hygiene}
+
+\begin{humorbox}[The 10 Commandments of Git]
+\begin{enumerate}
+    \item Thou shalt \textbf{pull before thou push}.
+    \item Thou shalt \textbf{not force push} unto shared branches.
+    \item Thou shalt \textbf{never commit secret API keys} or passwords.
+    \item Thou shalt write \textbf{meaningful commit messages} (no \textit{"fixed stuff"}).
+    \item Thou shalt keep thy \textbf{commits atomic} and focused.
+    \item Thou shalt respect the \textbf{\texttt{.gitignore}} wall.
+    \item Thou shalt \textbf{review thy diffs} before opening Pull Requests.
+    \item Thou shalt \textbf{delete merged feature branches}.
+    \item Thou shalt trust in \textbf{\texttt{git reflog}} when lost.
+    \item Thou shalt \textbf{enjoy version control} and never fear branching!
+\end{enumerate}
+\end{humorbox}

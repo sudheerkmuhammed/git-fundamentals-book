@@ -1,0 +1,111 @@
+% ==========================================
+% Chapter 4: The Forge Realm - GitHub, GitLab & Beyond
+% ==========================================
+\chapter{The Forge Realm: GitHub, GitLab \& Remotes}
+
+\section{Connecting to Remote Repositories}
+
+So far, all your work has been stored locally on your machine. To backup your work, share code with teammates, or contribute to open-source software, you connect your local repository to a **Remote Repository**.
+
+By convention, the primary remote server is named \texttt{origin}.
+
+\begin{lstlisting}[style=gitterminal]
+# Add a remote server URL
+$ git remote add origin git@github.com:username/my-awesome-app.git
+
+# View configured remotes
+$ git remote -v
+origin  git@github.com:username/my-awesome-app.git (fetch)
+origin  git@github.com:username/my-awesome-app.git (push)
+
+# Push your main branch to origin
+$ git push -u origin main
+Enumerating objects: 3, done.
+Counting objects: 100% (3/3), done.
+Writing objects: 100% (3/3), 285 bytes | 285.00 KiB/s, done.
+To github.com:username/my-awesome-app.git
+ * [new branch]      main -> main
+Branch 'main' set up to track remote branch 'main' from 'origin'.
+\end{lstlisting}
+
+\section{Comparing Major Git Hosting Platforms}
+
+While Git itself is open-source software created by Linus Torvalds, third-party platforms provide cloud hosting, graphical interfaces, code review tools, and automated pipelines.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+    node distance=1.5cm,
+    center/.style={draw=GitCoral, fill=GitCoral!10, circle, line width=2pt, minimum size=2.2cm, font=\bfseries\color{GitCoral}, align=center},
+    plat/.style={draw=SlateHeader, fill=CodeBg, rectangle, rounded corners=8pt, line width=1.2pt, minimum width=3cm, minimum height=1.2cm, align=center, font=\bfseries\small},
+    arrow/.style={<->, line width=1.2pt, dashed}
+]
+    \node[center] (git) {Git Core\\(Protocol)};
+    
+    \node[plat, above left=1.2cm and 1.5cm of git, fill=GitHubPurple!15, draw=GitHubPurple] (gh) {\color{GitHubPurple} GitHub\\{\small (Pull Requests)}};
+    \node[plat, above right=1.2cm and 1.5cm of git, fill=GitLabOrange!15, draw=GitLabOrange] (gl) {\color{GitLabOrange} GitLab\\{\small (Merge Requests)}};
+    \node[plat, below left=1.2cm and 1.5cm of git, fill=BitbucketBlue!15, draw=BitbucketBlue] (bb) {\color{BitbucketBlue} Bitbucket\\{\small (Jira Integration)}};
+    \node[plat, below right=1.2cm and 1.5cm of git, fill=TipGreen!15, draw=TipGreen] (cb) {\color{TipGreen} Codeberg / Gitea\\{\small (Open Source / Self-Hosted)}};
+
+    \draw[arrow, color=GitHubPurple] (git) -- (gh);
+    \draw[arrow, color=GitLabOrange] (git) -- (gl);
+    \draw[arrow, color=BitbucketBlue] (git) -- (bb);
+    \draw[arrow, color=TipGreen] (git) -- (cb);
+\end{tikzpicture}
+\caption{The Git Forge Ecosystem Landscape}
+\end{figure}
+
+Here is a side-by-side feature comparison of the leading platforms:
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{p{2.8cm} p{3.2cm} p{3.2cm} p{3.2cm}}
+\toprule
+\textbf{Feature} & \textbf{GitHub} & \textbf{GitLab} & \textbf{Bitbucket} \\
+\midrule
+\textbf{Primary Focus} & Social Coding \& Open Source & All-in-One DevOps \& CI/CD & Atlassian Ecosystem (Jira) \\
+\textbf{Review Model} & Pull Request (PR) & Merge Request (MR) & Pull Request (PR) \\
+\textbf{Built-in CI/CD} & GitHub Actions & GitLab CI/CD (Native) & Bitbucket Pipelines \\
+\textbf{Self-Hosting} & Enterprise Server & Self-Hosted Omnibus (Free) & Data Center \\
+\textbf{Security Audit} & Dependabot / Secret Scan & Secret Detection / SAST & Snyk Integration \\
+\textbf{Best Suited For} & Community \& Open Source & Enterprise \& Self-Hosted & Teams using Jira/Confluence \\
+\bottomrule
+\end{tabular}
+\caption{Platform Comparison Matrix}
+\end{table}
+
+\section{Social Coding: Pull Requests vs. Merge Requests}
+
+Whether you call it a **Pull Request (GitHub / Bitbucket)** or a **Merge Request (GitLab)**, the concept is identical:
+
+\begin{conceptbox}[What is a Pull Request?]
+A Pull Request (PR) is a request asking project maintainers to review, comment on, and pull your feature branch into the main repository. It provides a visual diff interface where reviewers can:
+\begin{itemize}
+    \item Leave inline comments on specific lines of code.
+    \item Trigger automated test suites (CI/CD checks).
+    \item Approve or request changes before merging.
+\end{itemize}
+\end{conceptbox}
+
+\section{Setting Up SSH Key Authentication}
+
+Instead of typing a Personal Access Token every single time you push code, set up an **SSH key**:
+
+\begin{lstlisting}[style=gitterminal]
+# Generate an ED25519 SSH Key Pair
+$ ssh-keygen -t ed25519 -C "ada@example.com"
+Generating public/private ed25519 key pair.
+Enter file in which to save the key (/home/user/.ssh/id_ed25519): 
+
+# Display your public key to copy to GitHub/GitLab
+$ cat ~/.ssh/id_ed25519.pub
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... ada@example.com
+\end{lstlisting}
+
+Copy the output string and paste it into your account settings under **SSH Keys** on GitHub, GitLab, or Bitbucket. Test your connection with:
+
+\begin{lstlisting}[style=gitterminal]
+$ ssh -T git@github.com
+Hi username! You've successfully authenticated, but GitHub does not provide shell access.
+\end{lstlisting}

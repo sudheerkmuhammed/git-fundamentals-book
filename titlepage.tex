@@ -1,0 +1,81 @@
+% ==========================================
+% Title Page / Book Cover
+% ==========================================
+\begin{titlepage}
+\begin{center}
+    \vspace*{1cm}
+
+    % Main Badge
+    \begin{tikzpicture}
+        \node[fill=GitCoral, text=white, font=\bfseries\Large, rounded corners=6pt, inner sep=10pt] 
+        {THE ULTIMATE VISUAL SURVIVAL GUIDE};
+    \end{tikzpicture}
+
+    \vspace{1.5cm}
+
+    % Book Title
+    {\Huge \bfseries \color{SlateHeader} Git Happens!} \\[0.5em]
+    {\huge \bfseries \color{GitCoral} (And How to Master It)}
+
+    \vspace{0.8cm}
+
+    {\Large \itshape A Friendly, Illustrated \& Practical Guide to Version Control}
+
+    \vspace{1.5cm}
+
+    % Funny Drawing: In Case of Fire Emergency Flowchart
+    \begin{tcolorbox}[
+        enhanced,
+        colback=white,
+        colframe=GitCoral,
+        boxrule=2pt,
+        arc=10pt,
+        shadow={4pt}{-4pt}{0pt}{black!20},
+        title=\centering \bfseries Emergency Protocol: Fire Alarm in Building!,
+        coltitle=white,
+        colbacktitle=GitCoral,
+        width=0.95\textwidth
+    ]
+        \centering
+        \vspace{0.3cm}
+        \begin{tikzpicture}[
+            node distance=1.4cm and 0.8cm,
+            box/.style={draw=SlateHeader, fill=CodeBg, rectangle, rounded corners=6pt, line width=1.2pt, minimum width=2.4cm, minimum height=1cm, align=center, font=\bfseries\small},
+            firebox/.style={draw=WarnRed, fill=WarnRed!15, rectangle, rounded corners=6pt, line width=1.5pt, minimum width=2.5cm, minimum height=1cm, align=center, font=\bfseries\color{WarnRed}},
+            arrow/.style={-{Stealth[scale=1.2]}, line width=1.5pt, color=SlateHeader}
+        ]
+            % Nodes
+            \node[firebox] (fire) {FIRE ALARM!};
+            \node[box, right=of fire, fill=TipGreen!15, draw=TipGreen] (commit) {\texttt{git commit -a}};
+            \node[box, right=of commit, fill=GitHubPurple!15, draw=GitHubPurple] (push) {\texttt{git push origin}};
+            \node[box, right=of push, fill=BoxYellow!20, draw=BoxYellow] (exit) {Run out of\\Building!};
+
+            % Arrows
+            \draw[arrow] (fire) -- (commit);
+            \draw[arrow] (commit) -- (push);
+            \draw[arrow] (push) -- (exit);
+        \end{tikzpicture}
+        \vspace{0.3cm}
+        
+        \centering
+        \small \color{gray} \textit{"Rule \#1 of Emergency Preparedness: Code that isn't pushed doesn't exist!"}
+    \end{tcolorbox}
+
+    \vfill
+
+    % Author & Platforms Footer
+    {\Large \bfseries \color{SlateHeader} By Antigravity Engineering} \\[0.4em]
+    {\small \color{gray} Covering Git Internals, GitHub, GitLab, Bitbucket \& Best Practices}
+
+    \vspace{1cm}
+
+    % Platform Icons / Text Pills
+    \begin{tikzpicture}[baseline=(X.base)]
+        \node (X) {};
+        \node[draw=GitHubPurple, fill=GitHubPurple!10, rounded corners=4pt, font=\bfseries\small\color{GitHubPurple}, inner sep=5pt] at (-3,0) {GitHub};
+        \node[draw=GitLabOrange, fill=GitLabOrange!10, rounded corners=4pt, font=\bfseries\small\color{GitLabOrange}, inner sep=5pt] at (0,0) {GitLab};
+        \node[draw=BitbucketBlue, fill=BitbucketBlue!10, rounded corners=4pt, font=\bfseries\small\color{BitbucketBlue}, inner sep=5pt] at (3,0) {Bitbucket};
+    \end{tikzpicture}
+
+\end{center}
+\end{titlepage}

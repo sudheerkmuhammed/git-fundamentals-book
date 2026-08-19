@@ -1,0 +1,152 @@
+% ==========================================
+% Chapter 3: Branching, Merging & Parallel Universes
+% ==========================================
+\chapter{Branching, Merging \& Parallel Universes}
+
+\section{What is a Branch, Really?}
+
+In traditional version control systems, creating a branch meant copying all files into a brand new directory on disk. This was slow, expensive, and disk-heavy.
+
+In Git, \textbf{a branch is simply a 41-byte text file containing a 40-character SHA-1 commit hash}! It is a lightweight pointer that moves forward every time you create a new commit.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+    node distance=1.5cm,
+    commit/.style={draw=SlateHeader, fill=CodeBg, circle, line width=1.5pt, minimum size=0.9cm, font=\bfseries\small},
+    pointer/.style={draw=GitCoral, fill=GitCoral!15, rectangle, rounded corners=4pt, line width=1.2pt, inner sep=5pt, font=\bfseries\small\color{GitCoral}},
+    head/.style={draw=GitHubPurple, fill=GitHubPurple!15, rectangle, rounded corners=4pt, line width=1.2pt, inner sep=5pt, font=\bfseries\small\color{GitHubPurple}},
+    arrow/.style={-{Stealth[scale=1.2]}, line width=1.2pt}
+]
+    % Commits
+    \node[commit] (c1) {C1};
+    \node[commit, right=of c1] (c2) {C2};
+    \node[commit, right=of c2] (c3) {C3};
+    \node[commit, right=of c3] (c4) {C4};
+
+    \draw[arrow] (c2) -- (c1);
+    \draw[arrow] (c3) -- (c2);
+    \draw[arrow] (c4) -- (c3);
+
+    % Branch pointers
+    \node[pointer, above=0.8cm of c3] (main) {main};
+    \node[pointer, above=0.8cm of c4, fill=TipGreen!15, draw=TipGreen, text=TipGreen] (feature) {feature/login};
+    \node[head, above=0.6cm of feature] (head) {HEAD};
+
+    \draw[arrow, color=GitCoral] (main) -- (c3);
+    \draw[arrow, color=TipGreen] (feature) -- (c4);
+    \draw[arrow, color=GitHubPurple] (head) -- (feature);
+\end{tikzpicture}
+\caption{Git Commits and Pointer Architecture (\texttt{HEAD} points to current branch)}
+\end{figure}
+
+\section{Branching \& Switching Workflow}
+
+To create and switch to a new branch, use \texttt{git switch} (or \texttt{git checkout}):
+
+\begin{lstlisting}[style=gitterminal]
+# Create and switch to a new branch
+$ git switch -c feature/dark-mode
+Switched to a new branch 'feature/dark-mode'
+
+# See all branches (* indicates active branch)
+$ git branch
+* feature/dark-mode
+  main
+\end{lstlisting}
+
+Now, any commits you make will advance the \texttt{feature/dark-mode} pointer while keeping \texttt{main} safely untouched.
+
+\section{Merging: Fast-Forward vs. 3-Way Merge}
+
+When your feature is complete, you bring your changes back into \texttt{main} using \texttt{git merge}.
+
+\subsection{1. Fast-Forward Merge}
+If \texttt{main} has no new commits since you branched off, Git simply moves the \texttt{main} pointer forward to match your feature branch pointer.
+
+\subsection{2. 3-Way Merge Commit}
+If \texttt{main} has received other commits while you were working on your feature, Git performs a \textbf{3-Way Merge} between:
+1. The common ancestor commit.
+2. The tip of \texttt{main}.
+3. The tip of your feature branch.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+    node distance=1.4cm,
+    commit/.style={draw=SlateHeader, fill=CodeBg, circle, line width=1.5pt, minimum size=0.8cm, font=\bfseries\small},
+    mcommit/.style={draw=GitCoral, fill=GitCoral!20, circle, line width=1.5pt, minimum size=0.8cm, font=\bfseries\small\color{GitCoral}},
+    arrow/.style={-{Stealth[scale=1.2]}, line width=1.2pt}
+]
+    % Base
+    \node[commit] (c1) {C1};
+    \node[commit, right=of c1] (c2) {C2};
+    
+    % Main branch path
+    \node[commit, right=of c2] (c3) {C3};
+    \node[mcommit, right=of c3] (m) {M};
+
+    % Feature branch path
+    \node[commit, above right=0.8cm and 1cm of c2] (f1) {F1};
+
+    % Connections
+    \draw[arrow] (c2) -- (c1);
+    \draw[arrow] (c3) -- (c2);
+    \draw[arrow] (f1) -- (c2);
+    \draw[arrow] (m) -- (c3);
+    \draw[arrow] (m) -- (f1);
+\end{tikzpicture}
+\caption{3-Way Merge Commit (M combines history of C3 and F1)}
+\end{figure}
+
+\section{Demystifying Merge Conflicts}
+
+A \textbf{merge conflict} occurs when Git cannot automatically decide which change to keep because the exact same lines of a file were modified differently in both branches.
+
+When a conflict happens, Git pauses the merge and modifies the affected file with conflict markers:
+
+\begin{lstlisting}[style=codeblock, caption={Anatomy of a Git Merge Conflict}]
+<<<<<<< HEAD (Current Branch: main)
+const API_URL = "https://api.production.com";
+=======
+const API_URL = "https://api.staging.internal";
+>>>>>>> feature/dark-mode (Incoming Branch)
+\end{lstlisting}
+
+\begin{protip}[How to Resolve Merge Conflicts]
+\begin{enumerate}
+    \item Open the file in your text editor.
+    \item Delete the \texttt{<<<<<<<}, \texttt{=======}, and \texttt{>>>>>>>} markers.
+    \item Edit the code to reflect the final desired state.
+    \item Stage the resolved file with \texttt{git add index.js}.
+    \item Complete the merge commit with \texttt{git commit}.
+\end{enumerate}
+\end{protip}
+
+\section{Rebasing: Creating a Clean, Linear History}
+
+Instead of merging, you can \textbf{rebase}. Rebasing takes all commits from your feature branch, removes them temporarily, moves your branch base to the latest commit on \texttt{main}, and reapplies your commits one by one on top.
+
+\begin{lstlisting}[style=gitterminal]
+$ git switch feature/dark-mode
+$ git rebase main
+Successfully rebased and updated refs/heads/feature/dark-mode.
+\end{lstlisting}
+
+\begin{gitwarning}[The Golden Rule of Rebasing]
+\textbf{NEVER rebase commits that have been pushed to a public/shared branch!} Rebasing rewrites commit hashes. If someone else built work on top of the old hashes, you will create a mess for your entire team.
+\end{gitwarning}
+
+\begin{humorbox}[The Ghost of Detached HEAD]
+\centering
+\begin{tikzpicture}
+    % Ghost illustration
+    \draw[draw=GitHubPurple, fill=GitHubPurple!10, line width=1.5pt, rounded corners=12pt] 
+    (0,2) -- (1,2.5) -- (2,2) -- (2,0.5) -- (1.6,0) -- (1.2,0.4) -- (0.8,0) -- (0.4,0.4) -- (0,0) -- cycle;
+    % Ghost eyes
+    \fill[SlateHeader] (0.6,1.6) circle (3pt);
+    \fill[SlateHeader] (1.4,1.6) circle (3pt);
+    \draw[line width=1pt] (0.8,1.2) arc (180:360:0.2cm);
+\end{tikzpicture} \\[0.5em]
+\textit{"You are in 'detached HEAD' state. You can look around, but don't wander off into the dark without a branch pointer to guide you back!"}
+\end{humorbox}

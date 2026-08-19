@@ -1,0 +1,37 @@
+\documentclass[11pt,a4paper,oneside]{book}
+
+% Import Preamble
+\input{preamble}
+
+\begin{document}
+
+% Cover / Title Page
+\input{titlepage}
+
+\frontmatter
+% Table of Contents
+\cleardoublepage
+\pdfbookmark[0]{\contentsname}{toc}
+\tableofcontents
+
+\mainmatter
+
+% Chapter 1: Introduction & Fundamentals
+\input{ch01_introduction}
+
+% Chapter 2: The Three States & Core Mechanics
+\input{ch02_core_mechanics}
+
+% Chapter 3: Branching, Merging & Rebasing
+\input{ch03_branching_merging}
+
+% Chapter 4: GitHub, GitLab, Bitbucket & Platforms
+\input{ch04_remotes_platforms}
+
+% Chapter 5: Emergency Protocols & Reflog
+\input{ch05_rescue_and_humor}
+
+% Chapter 6: Golden Rules & Good Practices (Pull before push, .gitignore, commit hygiene)
+\input{ch06_good_practices}
+
+\end{document}

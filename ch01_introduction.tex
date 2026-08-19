@@ -1,0 +1,111 @@
+% ==========================================
+% Chapter 1: Welcome to the Time Machine
+% ==========================================
+\chapter{Welcome to the Time Machine}
+
+\section{The Horror of File Naming Chaos}
+
+Have you ever looked at a folder on your computer and seen something like this?
+
+\begin{lstlisting}[style=codeblock, caption={The infamous manual versioning folder}]
+my_essay.docx
+my_essay_v2.docx
+my_essay_v2_comments.docx
+my_essay_FINAL.docx
+my_essay_FINAL_v3_really_final.docx
+my_essay_FINAL_DO_NOT_TOUCH.docx
+\end{lstlisting}
+
+We have all been there! Manual file versioning is stressful, prone to human error, and impossible to collaborate on without overwriting your friend's hard work. If you crash your laptop or accidentally save over \texttt{my\_essay\_FINAL.docx}, your work is lost in the digital abyss.
+
+Enter \textbf{Version Control Systems (VCS)} --- the magical time machines for your source code and documentation.
+
+\begin{conceptbox}[What is Version Control?]
+A Version Control System (VCS) tracks every change made to a collection of files over time. It allows you to:
+\begin{itemize}
+    \item Revert files back to a previous state.
+    \item Compare changes over time (\texttt{diff}).
+    \item See who introduced a bug (and who fixed it!).
+    \item Work seamlessly in parallel with hundreds of other developers without stepping on each other's toes.
+\end{itemize}
+\end{conceptbox}
+
+\section{Centralized vs. Distributed: Why Git Won}
+
+Before Git, systems like \textbf{Subversion (SVN)} and \textbf{CVS} dominated software development. These were \textbf{Centralized VCS (CVCS)}. In a centralized system, there is one central server holding the repository history. If the server goes down, nobody can save their work, look up history, or switch branches!
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+    box/.style={draw=SlateHeader, fill=CodeBg, rectangle, rounded corners=4pt, line width=1pt, minimum width=2.2cm, minimum height=0.9cm, align=center, font=\small\bfseries},
+    server/.style={draw=GitCoral, fill=GitCoral!15, rectangle, rounded corners=6pt, line width=1.5pt, minimum width=3cm, minimum height=1.2cm, align=center, font=\small\bfseries},
+    arrow/.style={<->, line width=1pt, color=SlateHeader}
+]
+    % Centralized
+    \node[server] (cserver) at (0,2) {Central Server\\(Single Point of Failure)};
+    \node[box] (dev1) at (-2.5,0) {Developer A};
+    \node[box] (dev2) at (0,0) {Developer B};
+    \node[box] (dev3) at (2.5,0) {Developer C};
+
+    \draw[arrow] (cserver) -- (dev1);
+    \draw[arrow] (cserver) -- (dev2);
+    \draw[arrow] (cserver) -- (dev3);
+\end{tikzpicture}
+\caption{Centralized Version Control (SVN/CVS)}
+\end{figure}
+
+Git introduced \textbf{Distributed Version Control (DVCS)}. In Git, every developer has a \textbf{complete copy} of the repository history right on their own local hard drive. 
+
+\begin{humorbox}[A Brief History of Spite]
+In 2005, Linus Torvalds (the creator of Linux) needed a new version control tool for Linux kernel development after BitKeeper revoked their free license. In typical Linus fashion, he took a weekend off and created \textbf{Git} out of sheer brilliance and spite! His goals were simple: lightning-fast performance, non-linear development (thousands of parallel branches), and total data integrity.
+\end{humorbox}
+
+\section{First Steps: Installing \& Configuring Git}
+
+To get started, verify if Git is already installed on your system by opening your terminal (or Command Prompt) and typing:
+
+\begin{lstlisting}[style=gitterminal]
+$ git --version
+git version 2.43.0
+\end{lstlisting}
+
+If Git is not installed, download it from \url{https://git-scm.com} or use your operating system's package manager:
+
+\begin{lstlisting}[style=gitterminal]
+# macOS (using Homebrew)
+$ brew install git
+
+# Ubuntu / Debian
+$ sudo apt update && sudo apt install git
+
+# Fedora / RHEL
+$ sudo dnf install git
+\end{lstlisting}
+
+\subsection{Setting Up Your Identity}
+
+Before you make your first commit, Git needs to know who you are. This information is embedded directly into every single commit you create.
+
+Run these commands in your terminal:
+
+\begin{lstlisting}[style=gitterminal]
+$ git config --global user.name "Ada Lovelace"
+$ git config --global user.email "ada@example.com"
+$ git config --global init.defaultBranch main
+\end{lstlisting}
+
+\begin{protip}[The \texttt{--global} Flag]
+Using \texttt{--global} saves these settings in your user home directory (\texttt{\~{}/.gitconfig}). If you want to use a specific work email for a single repository, run the command without \texttt{--global} inside that project's folder.
+\end{protip}
+
+You can inspect all your active configuration settings at any time with:
+
+\begin{lstlisting}[style=gitterminal]
+$ git config --list
+user.name=Ada Lovelace
+user.email=ada@example.com
+init.defaultbranch=main
+core.editor=nano
+\end{lstlisting}
+
+Now that your identity is established, you are ready to venture into the core mechanics of Git!

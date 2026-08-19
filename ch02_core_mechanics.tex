@@ -1,0 +1,156 @@
+% ==========================================
+% Chapter 2: The Core Mechanics
+% ==========================================
+\chapter{The Core Mechanics: The Three States}
+
+\section{Understanding Git's Architecture}
+
+To master Git, you must understand how Git thinks. Unlike other version control tools that think of data as a list of file-based changes, Git thinks of its data as a series of **snapshots** of a miniature filesystem.
+
+Git maintains three primary states that your files can reside in:
+
+\begin{enumerate}
+    \item \textbf{Working Directory}: The actual files on your disk that you are editing with your code editor or IDE.
+    \item \textbf{Staging Area (Index)}: A temporary preparation area (a blueprint) where Git collects all the changes you intend to include in your next commit snapshot.
+    \item \textbf{Local Repository (\texttt{.git/})}: The permanent database where Git securely stores all your snapshot history and metadata.
+\end{enumerate}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+    node distance=2cm,
+    stage/.style={draw=SlateHeader, fill=CodeBg, rectangle, rounded corners=8pt, line width=1.5pt, minimum width=3.2cm, minimum height=1.6cm, align=center, font=\bfseries},
+    arrow/.style={-{Stealth[scale=1.2]}, line width=1.5pt}
+]
+    % Stages
+    \node[stage, fill=WarnRed!10, draw=WarnRed] (work) {1. Working Directory\\{\small\color{gray}(Untracked / Modified)}};
+    \node[stage, right=of work, fill=BoxYellow!15, draw=BoxYellow] (stage) {2. Staging Area\\{\small\color{gray}(Index / Staged)}};
+    \node[stage, right=of stage, fill=TipGreen!10, draw=TipGreen] (repo) {3. Local Repository\\{\small\color{gray}(Committed Snapshots)}};
+
+    % Arrows & Commands
+    \draw[arrow, color=GitCoral] (work) -- node[above, font=\bfseries\small\color{GitCoral}] {\texttt{git add}} (stage);
+    \draw[arrow, color=GitHubPurple] (stage) -- node[above, font=\bfseries\small\color{GitHubPurple}] {\texttt{git commit}} (repo);
+    \draw[arrow, color=BitbucketBlue, bend left=30] (repo) to node[below, font=\bfseries\small\color{BitbucketBlue}] {\texttt{git checkout / restore}} (work);
+\end{tikzpicture}
+\caption{The Three Stages of Git Data Flow}
+\end{figure}
+
+\section{Your First Repository: Step-by-Step}
+
+Let's create a brand new project and put it under Git control.
+
+\subsection{1. Initializing a Repository}
+
+Navigate to your workspace directory and run \texttt{git init}:
+
+\begin{lstlisting}[style=gitterminal]
+$ mkdir my-awesome-app
+$ cd my-awesome-app
+$ git init
+Initialized empty Git repository in /home/user/my-awesome-app/.git/
+\end{lstlisting}
+
+This command creates a hidden directory named \texttt{.git}. This folder contains all the configuration files, object databases, and branch reference pointers.
+
+\begin{gitwarning}[Never Delete the \texttt{.git} Directory!]
+Deleting the \texttt{.git} folder will wipe out your entire project commit history! If you ever do this by accident, your project reverts to plain un-versioned files.
+\end{gitwarning}
+
+\subsection{2. Checking the Status}
+
+The single most useful command in Git is \texttt{git status}. It tells you exactly what Git is observing in your project.
+
+\begin{lstlisting}[style=gitterminal]
+$ git status
+On branch main
+
+No commits yet
+
+nothing to commit (create/copy files and use "git add" to track)
+\end{lstlisting}
+
+Now, let's create a new file named \texttt{index.html}:
+
+\begin{lstlisting}[style=gitterminal]
+$ echo "<h1>Hello Git World!</h1>" > index.html
+$ git status
+On branch main
+
+No commits yet
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	index.html
+
+nothing added to commit but untracked files present (use "git add" to track)
+\end{lstlisting}
+
+\subsection{3. Staging and Committing}
+
+To save a snapshot of \texttt{index.html}, we first move it into the Staging Area using \texttt{git add}, and then record the snapshot using \texttt{git commit}:
+
+\begin{lstlisting}[style=gitterminal]
+$ git add index.html
+$ git status
+On branch main
+
+No commits yet
+
+Changes to be committed:
+  (use "git rm --cached <file>..." to unstage)
+	new file:   index.html
+
+$ git commit -m "feat: initial HTML homepage layout"
+[main (root-commit) 4a8b1c2] feat: initial HTML homepage layout
+ 1 file changed, 1 insertion(+)
+ create mode 100644 index.html
+\end{lstlisting}
+
+Congratulations! You have created your very first Git commit snapshot!
+
+\section{Inspecting History with \texttt{git log}}
+
+To view the timeline of all past commits in your repository, run \texttt{git log}:
+
+\begin{lstlisting}[style=gitterminal]
+$ git log
+commit 4a8b1c2d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b (HEAD -> main)
+Author: Ada Lovelace <ada@example.com>
+Date:   Wed Aug 19 20:20:00 2026 +0530
+
+    feat: initial HTML homepage layout
+\end{lstlisting}
+
+\begin{protip}[Useful \texttt{git log} Shortcuts]
+For a concise, single-line overview of your commit history, use:
+\begin{lstlisting}[style=gitterminal]
+$ git log --oneline --graph --all
+* 4a8b1c2 (HEAD -> main) feat: initial HTML homepage layout
+\end{lstlisting}
+\end{protip}
+
+\section{Comparing Changes with \texttt{git diff}}
+
+If you edit a file, how do you see what lines were changed before staging them? Use \texttt{git diff}!
+
+\begin{lstlisting}[style=gitterminal]
+$ echo "<p>Version control is awesome!</p>" >> index.html
+$ git diff
+diff --git a/index.html b/index.html
+index a1b2c3d..e4f5g6h 100644
+--- a/index.html
++++ b/index.html
+@@ -1 +1,2 @@
+ <h1>Hello Git World!</h1>
++<p>Version control is awesome!</p>
+\end{lstlisting}
+
+\begin{humorbox}[The 5 Stages of Grief during \texttt{git status}]
+\begin{enumerate}
+    \item \textbf{Denial}: *"I know I saved that file... why isn't it showing up?"*
+    \item \textbf{Anger}: *"Who deleted 200 lines of CSS in my working directory?!"*
+    \item \textbf{Bargaining}: *"If I \texttt{git add .} will Git forgive my messy code?"*
+    \item \textbf{Depression}: *"I have 47 modified files and 12 untracked directories."*
+    \item \textbf{Acceptance}: *\texttt{git commit -m "fixed stuff"} and grab a cup of coffee!*
+\end{enumerate}
+\end{humorbox}

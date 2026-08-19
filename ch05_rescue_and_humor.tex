@@ -1,0 +1,98 @@
+% ==========================================
+% Chapter 5: Emergency Protocols & Git Rescue Kit
+% ==========================================
+\chapter{Emergency Protocols: Undoing Mistakes}
+
+\section{Don't Panic! Git Rarely Loses Data}
+
+Every developer, from intern to principal engineer, has accidentally run a command in Git and thought: *"Oh no, I just deleted three days of work!"*
+
+The good news? **Git almost never permanently deletes committed data.** As long as you made a commit, Git keeps a record in its object database.
+
+\section{The Undo Decision Matrix}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{p{3.8cm} p{4.2cm} p{5cm}}
+\toprule
+\textbf{Scenario} & \textbf{Command to Use} & \textbf{What it Does} \\
+\midrule
+Unstaged changes in working dir & \texttt{git restore <file>} & Overwrites working copy with last commit \\
+Staged changes (ready to commit) & \texttt{git restore --staged <file>} & Unstages file back to working copy \\
+Undo local commit (keep files) & \texttt{git reset --soft HEAD\~{}1} & Moves \texttt{HEAD} back, keeps changes staged \\
+Undo local commit (wipe changes) & \texttt{git reset --hard HEAD\~{}1} & Wipes commit and working copy entirely \\
+Undo pushed commit safely & \texttt{git revert <commit-hash>} & Creates a \textit{new} commit that reverses changes \\
+\bottomrule
+\end{tabular}
+\caption{Emergency Undo Matrix}
+\end{table}
+
+\section{The Almighty \texttt{git reflog}: The Time Machine's Safety Net}
+
+Even if you delete a branch or perform a catastrophic \texttt{git reset --hard}, Git tracks every single pointer movement in the **Reference Log (\texttt{reflog})**.
+
+\begin{lstlisting}[style=gitterminal]
+$ git reflog
+4a8b1c2 (HEAD -> main) HEAD@{0}: reset: moving to HEAD~1
+9f8e7d6 HEAD@{1}: commit: feat: added database integration
+3c2b1a0 HEAD@{2}: commit: fix: repaired navbar alignment
+\end{lstlisting}
+
+Notice line \texttt{HEAD@{1}}? That was your "lost" commit before the accidental reset! You can restore your repository to that exact moment using:
+
+\begin{lstlisting}[style=gitterminal]
+$ git reset --hard 9f8e7d6
+HEAD is now at 9f8e7d6 feat: added database integration
+\end{lstlisting}
+
+\section{Hiding Work with \texttt{git stash}}
+
+Suppose you are half-way through building a complex feature when your manager calls: *"Drop everything and fix a critical bug on main right now!"*
+
+You don't want to make an incomplete, broken commit. Use \texttt{git stash}:
+
+\begin{lstlisting}[style=gitterminal]
+# Save uncommitted work to the stash stack
+$ git stash
+Saved working directory and index state WIP on feature: 4a8b1c2
+
+# Work directory is clean! Fix the bug on main...
+$ git switch main
+$ ... fix bug ...
+
+# Return to feature branch and pop your stashed work back
+$ git switch feature
+$ git stash pop
+On branch feature
+Changes not staged for commit:
+	modified:   src/app.js
+Dropped refs/stash@{0} (a1b2c3d...)
+\end{lstlisting}
+
+\section{Funny Flowchart: "Oh No! I Messed Up Git!"}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+    node distance=1.4cm and 0.8cm,
+    qbox/.style={draw=SlateHeader, fill=BoxYellow!15, diamond, line width=1.2pt, aspect=2, font=\small\bfseries, align=center},
+    abox/.style={draw=TipGreen, fill=TipGreen!15, rectangle, rounded corners=6pt, line width=1.2pt, font=\small\bfseries\color{SlateDark}, align=center, inner sep=6pt},
+    warn/.style={draw=WarnRed, fill=WarnRed!15, rectangle, rounded corners=6pt, line width=1.2pt, font=\small\bfseries\color{WarnRed}, align=center, inner sep=6pt},
+    arrow/.style={-{Stealth[scale=1.2]}, line width=1.2pt}
+]
+    \node[qbox] (pushed) {Have you pushed\\the commit?};
+    
+    \node[abox, right=2.5cm of pushed] (revert) {Use \texttt{git revert <hash>}\\Safe for public history!};
+    \node[qbox, below=1.5cm of pushed] (keep) {Do you want to\\keep code edits?};
+
+    \node[abox, right=2.5cm of keep] (soft) {Use \texttt{git reset --soft HEAD\~{}1}\\Changes stay staged!};
+    \node[warn, below=1.5cm of keep] (reflog) {Panicking?\\Run \texttt{git reflog} \& breathe!};
+
+    \draw[arrow] (pushed) -- node[above, font=\small\bfseries] {YES} (revert);
+    \draw[arrow] (pushed) -- node[left, font=\small\bfseries] {NO} (keep);
+    \draw[arrow] (keep) -- node[above, font=\small\bfseries] {YES} (soft);
+    \draw[arrow] (keep) -- node[left, font=\small\bfseries] {NO / UNSURE} (reflog);
+\end{tikzpicture}
+\caption{Git Emergency Decision Flowchart}
+\end{figure}
